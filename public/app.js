@@ -3,6 +3,7 @@ const fmt = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximum
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let editingId = null;
+let dateTouched = false; // true once the user changes the date by hand
 let range = 'day';
 const cache = new Map(); // id -> sale
 
@@ -104,7 +105,8 @@ function refresh() {
 function resetForm() {
   editingId = null;
   $('#sale-form').reset();
-  $('#date-row').hidden = true;
+  dateTouched = false;
+  $('#f-date').value = toLocalInput(new Date());
   $('#cancel-btn').hidden = true;
   $('#save-btn').textContent = 'Save';
 }
@@ -117,7 +119,7 @@ function startEdit(id) {
   $('#f-item').value = s.item || '';
   $('#f-amount').value = s.amount;
   $('#f-date').value = toLocalInput(s.sold_at);
-  $('#date-row').hidden = false;
+  dateTouched = true;
   $('#cancel-btn').hidden = false;
   $('#save-btn').textContent = 'Update';
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -127,7 +129,7 @@ function startEdit(id) {
 $('#sale-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const body = { item: $('#f-item').value, amount: $('#f-amount').value };
-  if (editingId && $('#f-date').value) body.sold_at = new Date($('#f-date').value).toISOString();
+  if (dateTouched && $('#f-date').value) body.sold_at = new Date($('#f-date').value).toISOString();
   const btn = $('#save-btn');
   btn.disabled = true;
   try {
@@ -141,6 +143,11 @@ $('#sale-form').addEventListener('submit', async (e) => {
   finally { btn.disabled = false; }
 });
 $('#cancel-btn').addEventListener('click', resetForm);
+$('#f-date').addEventListener('input', () => { dateTouched = true; });
+// Keep the shown time current while the user hasn't changed it.
+function tickDate() { if (!dateTouched && !editingId) $('#f-date').value = toLocalInput(new Date()); }
+setInterval(tickDate, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tickDate(); });
 
 // ---------- list actions ----------
 document.addEventListener('click', async (e) => {
@@ -173,5 +180,6 @@ document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', ()
   loadOverview().catch((e) => toast(e.message));
 }));
 
+resetForm();
 refresh();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
