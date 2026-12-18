@@ -1,4 +1,4 @@
-const CACHE = 'sales-v3';
+const CACHE = 'sales-v4';
 const SHELL = ['/', '/index.html', '/style.css', '/app.js', '/manifest.webmanifest', '/icon.svg', '/logo-header.svg', '/icon-192.png'];
 
 self.addEventListener('install', (e) => {

@@ -23,6 +23,12 @@
   <main>
     <section id="view-add" class="view">
       <form id="sale-form" autocomplete="off">
+        <label>Person <span class="muted">(optional)</span>
+          <div class="ac">
+            <input id="f-person" type="text" placeholder="e.g. Abdul" maxlength="100" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="person-suggest">
+            <ul id="person-suggest" class="suggest" role="listbox" hidden></ul>
+          </div>
+        </label>
         <label>Item <span class="muted">(optional)</span>
           <input id="f-item" type="text" placeholder="e.g. Coffee" maxlength="200">
         </label>
@@ -49,16 +55,23 @@
         <button class="chip" data-range="month">Month</button>
         <button class="chip" data-range="all">All</button>
       </div>
+      <div class="filters">
+        <select id="person-filter" aria-label="Filter by person"><option value="">All people</option></select>
+        <button type="button" id="rename-btn" class="ghost small" hidden>Rename</button>
+        <button type="button" id="print-btn" class="ghost small">Print / PDF</button>
+      </div>
       <div class="stats">
         <div><span>Total</span><strong id="s-total">0</strong></div>
         <div><span>Sales</span><strong id="s-count">0</strong></div>
         <div><span>Average</span><strong id="s-avg">0</strong></div>
       </div>
+      <div id="by-person"></div>
       <div id="ov-list"></div>
     </section>
   </main>
 
   <div id="toast" hidden></div>
+  <div id="print-area"></div>
   <script src="/app.js" type="module"></script>
 </body>
 </html>

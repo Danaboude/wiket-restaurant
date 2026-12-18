@@ -12,7 +12,9 @@ export function ensureTable() {
       item    TEXT,
       amount  NUMERIC(12,2) NOT NULL CHECK (amount >= 0),
       sold_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    )`.then(() => sql`CREATE INDEX IF NOT EXISTS sales_entries_sold_at_idx ON sales_entries (sold_at DESC)`);
+    )`.then(() => sql`CREATE INDEX IF NOT EXISTS sales_entries_sold_at_idx ON sales_entries (sold_at DESC)`)
+    .then(() => sql`ALTER TABLE sales_entries ADD COLUMN IF NOT EXISTS person TEXT`)
+    .then(() => sql`CREATE INDEX IF NOT EXISTS sales_entries_person_idx ON sales_entries (lower(person))`);
   return ready;
 }
 
