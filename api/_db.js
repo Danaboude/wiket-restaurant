@@ -7,12 +7,12 @@ let ready;
 export function ensureTable() {
   if (!sql) throw new Error('DATABASE_URL is not set');
   ready ??= sql`
-    CREATE TABLE IF NOT EXISTS sales (
+    CREATE TABLE IF NOT EXISTS sales_entries (
       id      SERIAL PRIMARY KEY,
       item    TEXT,
       amount  NUMERIC(12,2) NOT NULL CHECK (amount >= 0),
       sold_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    )`.then(() => sql`CREATE INDEX IF NOT EXISTS sales_sold_at_idx ON sales (sold_at DESC)`);
+    )`.then(() => sql`CREATE INDEX IF NOT EXISTS sales_entries_sold_at_idx ON sales_entries (sold_at DESC)`);
   return ready;
 }
 

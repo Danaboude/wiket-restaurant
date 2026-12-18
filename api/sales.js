@@ -19,14 +19,14 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const from = req.query.from ? new Date(req.query.from) : null;
       const rows = from && !isNaN(from)
-        ? await sql`SELECT id, item, amount::float AS amount, sold_at FROM sales WHERE sold_at >= ${from.toISOString()} ORDER BY sold_at DESC LIMIT 2000`
-        : await sql`SELECT id, item, amount::float AS amount, sold_at FROM sales ORDER BY sold_at DESC LIMIT 2000`;
+        ? await sql`SELECT id, item, amount::float AS amount, sold_at FROM sales_entries WHERE sold_at >= ${from.toISOString()} ORDER BY sold_at DESC LIMIT 2000`
+        : await sql`SELECT id, item, amount::float AS amount, sold_at FROM sales_entries ORDER BY sold_at DESC LIMIT 2000`;
       return res.status(200).json(rows);
     }
 
     if (req.method === 'POST') {
       const { item, amount, soldAt } = parseBody(req);
-      const [row] = await sql`INSERT INTO sales (item, amount, sold_at) VALUES (${item}, ${amount}, ${soldAt})
+      const [row] = await sql`INSERT INTO sales_entries (item, amount, sold_at) VALUES (${item}, ${amount}, ${soldAt})
         RETURNING id, item, amount::float AS amount, sold_at`;
       return res.status(201).json(row);
     }
@@ -34,14 +34,14 @@ export default async function handler(req, res) {
     if (req.method === 'PUT') {
       if (!id) return res.status(400).json({ error: 'Missing id' });
       const { item, amount, soldAt } = parseBody(req);
-      const [row] = await sql`UPDATE sales SET item = ${item}, amount = ${amount}, sold_at = ${soldAt}
+      const [row] = await sql`UPDATE sales_entries SET item = ${item}, amount = ${amount}, sold_at = ${soldAt}
         WHERE id = ${id} RETURNING id, item, amount::float AS amount, sold_at`;
       return row ? res.status(200).json(row) : res.status(404).json({ error: 'Not found' });
     }
 
     if (req.method === 'DELETE') {
       if (!id) return res.status(400).json({ error: 'Missing id' });
-      await sql`DELETE FROM sales WHERE id = ${id}`;
+      await sql`DELETE FROM sales_entries WHERE id = ${id}`;
       return res.status(204).end();
     }
 
