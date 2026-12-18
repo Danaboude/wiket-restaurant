@@ -5,9 +5,9 @@ function parseBody(req) {
   const amount = Number(b.amount);
   if (!Number.isFinite(amount) || amount < 0) throw new Error('Amount must be a positive number');
   const item = (b.item ?? '').toString().trim().slice(0, 200) || null;
-  const soldAt = b.sold_at ? new Date(b.sold_at) : new Date();
-  if (isNaN(soldAt)) throw new Error('Invalid date');
-  return { item, amount: Math.round(amount * 100) / 100, soldAt: soldAt.toISOString() };
+  const soldAt = b.sold_at ? new Date(b.sold_at) : null;
+  if (soldAt && isNaN(soldAt)) throw new Error('Invalid date');
+  return { item, amount: Math.round(amount * 100) / 100, soldAt: soldAt ? soldAt.toISOString() : null };
 }
 
 export default async function handler(req, res) {
@@ -26,7 +26,7 @@ export default async function handler(req, res) {
 
     if (req.method === 'POST') {
       const { item, amount, soldAt } = parseBody(req);
-      const [row] = await sql`INSERT INTO sales_entries (item, amount, sold_at) VALUES (${item}, ${amount}, ${soldAt})
+      const [row] = await sql`INSERT INTO sales_entries (item, amount, sold_at) VALUES (${item}, ${amount}, COALESCE(${soldAt}::timestamptz, now()))
         RETURNING id, item, amount::float AS amount, sold_at`;
       return res.status(201).json(row);
     }
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
     if (req.method === 'PUT') {
       if (!id) return res.status(400).json({ error: 'Missing id' });
       const { item, amount, soldAt } = parseBody(req);
-      const [row] = await sql`UPDATE sales_entries SET item = ${item}, amount = ${amount}, sold_at = ${soldAt}
+      const [row] = await sql`UPDATE sales_entries SET item = ${item}, amount = ${amount}, sold_at = COALESCE(${soldAt}::timestamptz, sold_at)
         WHERE id = ${id} RETURNING id, item, amount::float AS amount, sold_at`;
       return row ? res.status(200).json(row) : res.status(404).json({ error: 'Not found' });
     }
