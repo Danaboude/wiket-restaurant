@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <title>Sales</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Sales</h1>
+    <nav>
+      <button class="tab active" data-view="add">Add</button>
+      <button class="tab" data-view="overview">Overview</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-add" class="view">
+      <form id="sale-form" autocomplete="off">
+        <label>Item <span class="muted">(optional)</span>
+          <input id="f-item" type="text" placeholder="e.g. Coffee" maxlength="200">
+        </label>
+        <label>Total
+          <input id="f-amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" required>
+        </label>
+        <label id="date-row" hidden>Date
+          <input id="f-date" type="datetime-local">
+        </label>
+        <div class="row">
+          <button type="submit" id="save-btn" class="primary">Save</button>
+          <button type="button" id="cancel-btn" class="ghost" hidden>Cancel</button>
+        </div>
+      </form>
+      <h2>Today</h2>
+      <p class="summary" id="today-summary"></p>
+      <ul id="today-list" class="list"></ul>
+    </section>
+
+    <section id="view-overview" class="view" hidden>
+      <div class="chips">
+        <button class="chip active" data-range="day">Day</button>
+        <button class="chip" data-range="week">Week</button>
+        <button class="chip" data-range="month">Month</button>
+        <button class="chip" data-range="all">All</button>
+      </div>
+      <div class="stats">
+        <div><span>Total</span><strong id="s-total">0</strong></div>
+        <div><span>Sales</span><strong id="s-count">0</strong></div>
+        <div><span>Average</span><strong id="s-avg">0</strong></div>
+      </div>
+      <div id="ov-list"></div>
+    </section>
+  </main>
+
+  <div id="toast" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
