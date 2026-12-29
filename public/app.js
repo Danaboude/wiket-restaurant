@@ -44,7 +44,7 @@ function showLogin(setup) {
     ${setup ? `<p class="hint">First time: create the admin account. Do this now, it works only once.</p>
       <label>Your name<input name="name" required maxlength="100"></label>` : ''}
     <label>Username<input name="username" required autocapitalize="none" autocomplete="username" spellcheck="false"></label>
-    <label>Password<input name="password" type="password" required ${setup ? 'minlength="6" autocomplete="new-password"' : 'autocomplete="current-password"'}></label>
+    <label>Password<input name="password" type="password" required ${setup ? 'minlength="4" autocomplete="new-password"' : 'autocomplete="current-password"'}></label>
     <button class="primary">${setup ? 'Create admin' : 'Log in'}</button></form>`;
 }
 function enter(user) {
@@ -220,7 +220,7 @@ function workerDialog(w) {
     <label class="check"><input type="checkbox" name="login" ${v.username ? 'checked' : ''}> Can log in</label>
     <div id="login-box" ${v.username ? '' : 'hidden'}>
       <label>Username<input name="username" autocapitalize="none" spellcheck="false" autocomplete="off" value="${esc(v.username || '')}"></label>
-      <label>${v.username ? 'New password <span class="muted">(empty = keep)</span>' : 'Password'}<input name="password" type="password" minlength="6" autocomplete="new-password"></label>
+      <label>${v.username ? 'New password <span class="muted">(empty = keep)</span>' : 'Password'}<input name="password" type="password" minlength="4" autocomplete="new-password"></label>
       <label class="check"><input type="checkbox" name="admin" ${v.role === 'admin' ? 'checked' : ''}> Is admin (sees everything)</label></div>
     <div class="row"><button class="primary">Save</button><button type="button" class="ghost" data-act="close">Cancel</button></div>
     ${w && w.id !== me.id ? `<button type="button" class="link ${w.active ? 'del' : ''}" data-act="active" data-id="${w.id}" data-on="${w.active ? '' : 1}">${w.active ? 'Stopped working here' : 'Working here again'}</button>` : ''}</form>`);
@@ -332,7 +332,7 @@ const ACTS = {
   async logout() { await api('logout'); me = null; home = { workers: [], items: [], entries: [] }; ov = null; $('#print-area').innerHTML = ''; showLogin(false); },
   password() {
     openDialog(`<form data-form="password"><h3>Change password</h3><label>Old password<input name="old" type="password" required autocomplete="current-password"></label>
-      <label>New password<input name="password" type="password" minlength="6" required autocomplete="new-password"></label>
+      <label>New password<input name="password" type="password" minlength="4" required autocomplete="new-password"></label>
       <div class="row"><button class="primary">Save</button><button type="button" class="ghost" data-act="close">Cancel</button></div></form>`);
   },
   close() { $('#dlg').close(); },

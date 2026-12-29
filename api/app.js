@@ -44,7 +44,7 @@ async function checkPassword(p, stored) {
   return timingSafeEqual(got, Buffer.from(hash, 'hex')) && !!stored;
 }
 function newPassword(v) {
-  if (typeof v !== 'string' || v.length < 6 || v.length > 200) throw new Bad('Password needs at least 6 characters');
+  if (typeof v !== 'string' || v.length < 4 || v.length > 200) throw new Bad('Password needs at least 4 numbers or letters');
   return v;
 }
 function newUsername(v) {
